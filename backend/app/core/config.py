@@ -1,0 +1,39 @@
+"""应用统一配置管理模块。"""
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# 通过当前文件路径反向定位项目根目录下的 .env 文件，避免受终端启动目录影响
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+ENV_FILE_PATH = PROJECT_ROOT / ".env"
+
+
+class Settings(BaseSettings):
+    """全局应用配置类，自动从系统环境变量和 .env 文件加载并校验类型。"""
+
+    # 应用展示名称，用于 OpenAPI 接口文档标题
+    app_name: str = "Enterprise AI Operations & Incident Management Platform"
+    # 当前运行环境，仅允许指定值，防止环境拼写错误
+    app_env: Literal["development", "testing", "production"] = "development"
+    # 服务标识名称，用于健康检查响应与后续日志标记
+    service_name: str = "enterprise-ai-ops"
+    # API v1 统一路由前缀
+    api_v1_prefix: str = "/api/v1"
+    # 是否开启调试模式
+    debug: bool = False
+
+    model_config = SettingsConfigDict(
+        env_file=ENV_FILE_PATH,
+        env_file_encoding="utf-8",
+        # 忽略 .env 中暂未在当前阶段声明的额外配置项，便于后续平滑扩展
+        extra="ignore",
+    )
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """获取缓存后的全局配置实例，避免每次请求重复读取和解析环境变量。"""
+    return Settings()
