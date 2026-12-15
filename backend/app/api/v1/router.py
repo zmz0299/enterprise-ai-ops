@@ -2,9 +2,11 @@
 
 from fastapi import APIRouter
 
+from app.api.v1.auth import router as auth_router
 from app.api.v1.health import router as health_router
 
 api_router = APIRouter()
 
-# 注册健康检查子路由（后续新增用户、故障等路由也统一在此汇总）
+# 注册健康检查与用户认证子路由
 api_router.include_router(health_router)
+api_router.include_router(auth_router)

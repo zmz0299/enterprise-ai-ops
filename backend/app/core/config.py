@@ -24,6 +24,16 @@ class Settings(BaseSettings):
     api_v1_prefix: str = "/api/v1"
     # 是否开启调试模式
     debug: bool = False
+    # PostgreSQL 数据库连接字符串，优先从 .env 的 DATABASE_URL 读取
+    database_url: str = (
+        "postgresql+psycopg://ops_user:ops_password@localhost:5432/enterprise_ai_ops"
+    )
+    # JWT 签名密钥（用于签发和校验“门禁卡”，严禁在生产环境使用默认值）
+    jwt_secret_key: str = "dev-only-change-this-secret-key-at-least-32-chars"
+    # JWT 签名算法
+    jwt_algorithm: str = "HS256"
+    # JWT 访问令牌有效期（单位：分钟）
+    jwt_access_token_expire_minutes: int = 60
 
     model_config = SettingsConfigDict(
         env_file=ENV_FILE_PATH,

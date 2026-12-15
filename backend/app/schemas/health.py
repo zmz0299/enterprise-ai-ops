@@ -17,3 +17,11 @@ class HealthResponse(BaseModel):
 
     status: str = Field(description="服务健康状态，正常为 ok")
     service: str = Field(description="服务唯一标识名称")
+
+
+class DatabaseHealthResponse(BaseModel):
+    """数据库连通性健康检查接口返回的数据结构。"""
+
+    status: str = Field(description="整体就绪状态，正常为 ok")
+    service: str = Field(description="服务唯一标识名称")
+    database: str = Field(description="数据库连接状态，正常为 connected")
