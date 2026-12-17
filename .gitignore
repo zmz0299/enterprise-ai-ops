@@ -22,3 +22,10 @@ env/
 .idea/
 .DS_Store
 Thumbs.db
+
+# 前端依赖与打包产物
+node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.*
+!frontend/.env.example

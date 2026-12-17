@@ -35,6 +35,16 @@ class Settings(BaseSettings):
     # JWT 访问令牌有效期（单位：分钟）
     jwt_access_token_expire_minutes: int = 60
 
+    # 允许跨域访问的前端地址列表（逗号分隔，避免 .env 写 JSON 数组出错）
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        """将逗号分隔的跨域白名单字符串解析为地址列表。"""  
+        return [
+            origin.strip() for origin in self.cors_origins.split(",") if origin.strip()
+        ]
+
     model_config = SettingsConfigDict(
         env_file=ENV_FILE_PATH,
         env_file_encoding="utf-8",

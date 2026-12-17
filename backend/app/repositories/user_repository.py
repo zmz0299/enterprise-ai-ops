@@ -21,6 +21,11 @@ class UserRepository:
         stmt = select(User).where(User.id == user_id)
         return db.execute(stmt).scalar_one_or_none()
 
+    def list_all(self, db: Session) -> list[User]:
+        """按创建时间倒序查询所有用户记录。"""
+        stmt = select(User).order_by(User.created_at.desc())
+        return list(db.execute(stmt).scalars().all())
+
     def create(
         self,
         db: Session,
@@ -40,5 +45,19 @@ class UserRepository:
         db.add(user)
         db.commit()
         # 刷新对象以获取数据库服务端自动生成的 created_at 等字段
+        db.refresh(user)
+        return user
+
+    def update_role(self, db: Session, user: User, role: UserRole) -> User:
+        """更新指定用户的角色并提交事务。"""
+        user.role = role.value
+        db.commit()
+        db.refresh(user)
+        return user
+
+    def update_status(self, db: Session, user: User, is_active: bool) -> User:
+        """更新指定用户的启用/停用状态并提交事务。"""
+        user.is_active = is_active
+        db.commit()
         db.refresh(user)
         return user

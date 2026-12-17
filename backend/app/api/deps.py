@@ -1,6 +1,7 @@
-"""FastAPI 公共路由依赖模块（如 JWT 鉴权获取当前登录用户）。"""
+"""FastAPI 公共路由依赖模块（JWT 身份认证与 RBAC 角色权限控制）。"""
 
 import uuid
+from collections.abc import Callable
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -9,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.security import decode_access_token
 from app.db.session import get_db
-from app.models.user import User
+from app.models.user import User, UserRole
 from app.repositories.user_repository import UserRepository
 
 # 读取请求头中的 Authorization: Bearer <token>
@@ -52,3 +53,22 @@ def get_current_user(
         )
 
     return user
+
+
+def require_roles(*allowed_roles: UserRole) -> Callable[..., User]:
+    """RBAC 权限依赖工厂：生成仅放行指定角色集合的 FastAPI 依赖函数。"""
+    # 提前将允许的角色值转为集合，提升每次请求校验的查询效率
+    allowed_role_values = {role.value for role in allowed_roles}
+
+    def role_checker(
+        current_user: User = Depends(get_current_user),
+    ) -> User:
+        """先通过 get_current_user 验证身份，再校验当前用户角色是否在白名单内。"""
+        if current_user.role not in allowed_role_values:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="当前角色权限不足，无法执行该操作",
+            )
+        return current_user
+
+    return role_checker
