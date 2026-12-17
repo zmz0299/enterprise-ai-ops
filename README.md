@@ -2,7 +2,7 @@
 
 企业级智能 IT 运维与故障处理 Agent 平台。
 
-## 当前进度（Phase 1：7 / 8）
+## 当前进度（Phase 1 已全部完成：8 / 8 ✅）
 
 - **Task 01**：Python 虚拟环境与 FastAPI 最小后端服务（`GET /`、`GET /health` 与基础自动化测试）。
 - **Task 02**：统一配置管理（`.env` + `pydantic-settings`）、`APIRouter` 路由分层（`/api/v1`）与 Pydantic v2 响应模型。
@@ -11,8 +11,9 @@
 - **Task 05**：RBAC 角色权限控制（通用 `require_roles` 权限守卫与管理员用户管理接口 `/api/v1/users`）。
 - **Task 06**：`incidents` 故障表模型、Alembic 迁移与带数据级权限隔离的故障 CRUD 接口（`/api/v1/incidents`）。
 - **Task 07**：React + TypeScript + Vite + Ant Design 前端基础界面（注册/登录、故障提交、列表筛选与详情抽屉）及前后端 CORS 联调。
+- **Task 08**：前后端 `Dockerfile`（含前端 Node + Nginx 多阶段构建）、三容器 `docker-compose.yml` 一键部署及 Phase 1 学习笔记归档（`docs/INTERVIEW_NOTES.md`）。
 
-## 目录结构（当前阶段）
+## 目录结构（Phase 1 完成态）
 
 ```text
 enterprise-ai-ops/
@@ -59,7 +60,9 @@ enterprise-ai-ops/
 │   │   ├── test_health.py
 │   │   ├── test_incidents.py
 │   │   └── test_rbac.py
+│   ├── .dockerignore
 │   ├── alembic.ini
+│   ├── Dockerfile
 │   └── requirements.txt
 ├── frontend/
 │   ├── src/
@@ -76,31 +79,57 @@ enterprise-ai-ops/
 │   │   │   └── api.ts
 │   │   ├── App.tsx
 │   │   └── main.tsx
+│   ├── .dockerignore
 │   ├── .env.example
+│   ├── Dockerfile
+│   ├── nginx.conf
 │   └── package.json
+├── docs/
+│   └── INTERVIEW_NOTES.md
 ├── docker-compose.yml
 ├── .env.example
 ├── .gitignore
 └── README.md
 ```
 
-## 快速开始（Windows PowerShell）
+## 快速开始
 
-> 环境要求：Python 3.11+（3.11.6 与 3.12 均兼容）、Node.js 20+、Docker Desktop。
+### 方式一：Docker Compose 一键全栈部署（推荐体验）
 
-### 1. 准备环境变量文件并启动 PostgreSQL 容器
-
-在项目根目录执行：
+> 仅需安装 Docker Desktop，即可一键拉起 PostgreSQL 16 (`pgvector`) + FastAPI 后端（自动执行 Alembic 迁移）+ React Nginx 前端。
 
 ```powershell
 Copy-Item .env.example .env
-docker compose up -d
+docker compose up --build -d
 docker compose ps
 ```
 
-确认 `enterprise-ai-ops-postgres` 状态变为 `healthy`。
+启动完成后直接访问：
+- **前端界面**：`http://localhost:3000`
+- **后端 API 文档（Swagger UI）**：`http://127.0.0.1:8001/docs`
+- **数据库就绪检查**：`http://127.0.0.1:8001/api/v1/health/db`
 
-### 2. 初始化后端环境与数据库迁移
+停止容器（数据保留在 `postgres_data` 数据卷中）：
+
+```powershell
+docker compose down
+```
+
+---
+
+### 方式二：本地热重载开发模式（Windows PowerShell）
+
+> 环境要求：Python 3.11+（3.11.6 与 3.12 均兼容）、Node.js 20+、Docker Desktop。
+
+#### 1. 仅启动数据库容器
+
+```powershell
+Copy-Item .env.example .env
+docker compose up -d postgres
+docker compose ps
+```
+
+#### 2. 启动后端与运行自动化测试
 
 ```powershell
 cd backend
@@ -108,23 +137,15 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 alembic upgrade head
-```
 
-### 3. 启动后端服务与运行测试
-
-```powershell
-# 运行全量后端自动化测试
+# 运行全量 41 项自动化测试
 python -m pytest -v
 
-# 启动后端 API（若 8000 被占用使用 8001）
+# 启动后端开发服务（支持热重载）
 python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8001
 ```
 
-后端接口入口：
-- 交互式 API 文档（Swagger UI）：`http://127.0.0.1:8001/docs`
-- 健康检查：`http://127.0.0.1:8001/health`、`http://127.0.0.1:8001/api/v1/health/db`
-
-### 4. 启动前端开发服务
+#### 3. 启动前端开发服务
 
 另开一个终端进入 `frontend` 目录：
 
@@ -135,4 +156,4 @@ npm install
 npm run dev
 ```
 
-浏览器访问 `http://localhost:5173` 即可体验注册/登录、提交故障、筛选列表与查看故障详情。
+浏览器访问 `http://localhost:5173` 即可进行热重载开发联调。

@@ -1,0 +1,7 @@
+# 排除本地依赖和旧构建产物，由容器内重新干净构建
+node_modules/
+dist/
+.env
+.env.*
+.git/
+.vscode/

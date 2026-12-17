@@ -36,11 +36,15 @@ class Settings(BaseSettings):
     jwt_access_token_expire_minutes: int = 60
 
     # 允许跨域访问的前端地址列表（逗号分隔，避免 .env 写 JSON 数组出错）
-    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    # 允许跨域访问的前端地址列表（同时兼容开发端口 5173 与 Docker 端口 3000）
+    cors_origins: str = (
+        "http://localhost:5173,http://127.0.0.1:5173,"
+        "http://localhost:3000,http://127.0.0.1:3000"
+    )
 
     @property
     def cors_origin_list(self) -> list[str]:
-        """将逗号分隔的跨域白名单字符串解析为地址列表。"""  
+        """将逗号分隔的跨域白名单字符串解析为地址列表。"""
         return [
             origin.strip() for origin in self.cors_origins.split(",") if origin.strip()
         ]

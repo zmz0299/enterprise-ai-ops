@@ -1,0 +1,19 @@
+# 排除本地虚拟环境（Windows 二进制不能在 Linux 容器运行）
+.venv/
+venv/
+
+# 排除 Python 缓存与测试缓存
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 排除本地私有环境变量文件（容器环境统一由 docker-compose 注入）
+.env
+.env.*
+
+# 排除 Git 与编辑器临时文件
+.git/
+.vscode/
+.idea/
