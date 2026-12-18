@@ -42,6 +42,17 @@ class Settings(BaseSettings):
         "http://localhost:3000,http://127.0.0.1:3000"
     )
 
+    # RAG 向量维度（必须与所选 Embedding 模型输出维度保持一致）
+    embedding_dimension: int = 1536
+    # 知识库上传文件的本地落盘目录（相对于 backend 目录）
+    upload_dir: str = "uploads"
+    # 允许上传的单文件最大大小（单位：MB）
+    max_upload_size_mb: int = 10
+    # 文本切片目标最大字符数
+    rag_chunk_size: int = 500
+    # 相邻两个文本切片之间的重叠字符数（防语义截断）
+    rag_chunk_overlap: int = 50
+
     @property
     def cors_origin_list(self) -> list[str]:
         """将逗号分隔的跨域白名单字符串解析为地址列表。"""

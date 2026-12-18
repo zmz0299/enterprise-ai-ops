@@ -29,3 +29,6 @@ frontend/dist/
 frontend/.env
 frontend/.env.*
 !frontend/.env.example
+
+# 本地知识库上传文件存储目录
+backend/uploads/
